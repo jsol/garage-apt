@@ -1,0 +1,32 @@
+.TH GARAGE-ADMIN 8 "December 2026" "garage" "System Administration"
+.SH NAME
+garage-admin \- run the garage CLI against the local node
+.SH SYNOPSIS
+.B garage-admin
+.RI [ "garage CLI arguments" ]
+.SH DESCRIPTION
+.B garage-admin
+runs
+.BR garage (1)
+inside the network namespace of the running
+.BR garage.service ,
+where its RPC and administration endpoints listen (the service has
+.BR PrivateNetwork=yes ),
+with
+.I /etc/garage.toml
+and the RPC secret
+.IR /etc/garage-rpc-secret .
+It must run as root.
+.SH EXAMPLES
+.nf
+garage-admin status
+garage-admin bucket list
+garage-admin key info KEY \-\-show\-secret
+garage-admin meta snapshot
+.fi
+.SH EXIT STATUS
+1 when garage.service is not running; otherwise that of
+.BR garage .
+.SH SEE ALSO
+.BR garage (1),
+.BR nsenter (1)

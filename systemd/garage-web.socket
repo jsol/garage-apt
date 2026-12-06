@@ -1,0 +1,17 @@
+[Unit]
+Description=Garage website socket
+
+[Socket]
+# Passed to Garage as "systemd:web" ([s3_web] bind_addr in garage.toml). Like
+# garage.socket, only root can connect until a drop-in sets SocketGroup=.
+# Garage serves the bucket named after the requested host (or with that host
+# as an alias), or <bucket><root_domain> if root_domain is set.
+ListenStream=/run/garage-web.sock
+FileDescriptorName=web
+Accept=no
+Service=garage.service
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

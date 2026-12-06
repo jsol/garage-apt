@@ -1,0 +1,19 @@
+[Unit]
+Description=Garage S3 API socket
+
+[Socket]
+# A Unix socket owned by systemd and passed to Garage as "systemd:s3". Garage's
+# private network namespace does not matter: the socket is already open when
+# it is passed in. Only root can connect until a drop-in grants a group, e.g.
+# for a reverse proxy (garage.socket.d/proxy.conf):
+#   [Socket]
+#   SocketGroup=caddy-systemd-proxy
+ListenStream=/run/garage-s3.sock
+FileDescriptorName=s3
+Accept=no
+Service=garage.service
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

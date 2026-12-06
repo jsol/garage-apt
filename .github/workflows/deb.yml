@@ -1,0 +1,50 @@
+# Builds the garage package on version tags (the Debian version, e.g.
+# 2.5.0-2, which must be the newest entry of deb/changelog), attaches it to
+# the GitHub release and publishes it to the apt repository through
+# jsol/deb-tools' apt-publish workflow. A manual run only builds it.
+name: deb
+
+on:
+  push:
+    tags: ["[0-9]*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the release and upload the .deb
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The tag is the changelog's version
+        if: github.ref_type == 'tag'
+        run: |
+          v=$(sed -n '1s/^garage (\([^)]*\)).*/\1/p' deb/changelog)
+          [ "$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME, deb/changelog says $v"; exit 1; }
+
+      # Rust build, socket activation test, install/upgrade/remove tests and
+      # lintian, all in the Ubuntu 26.04 container of the Dockerfile.
+      - name: Build and test the package
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "garage $TAG" --notes-file <(sed -n '/^ \*/,/^ --/p' deb/changelog | sed '/^ --/,$d')
+          gh release upload "$TAG" dist/*.deb --clobber
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    uses: jsol/deb-tools/.github/workflows/apt-publish.yml@v1
+    secrets: inherit

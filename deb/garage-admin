@@ -1,0 +1,14 @@
+#!/bin/sh
+# garage-admin: the garage CLI against the local node (see garage-admin(8)).
+# RPC and the admin API listen only inside garage.service's private network
+# namespace, so the CLI runs there: nsenter into the service's network, with
+# the node's RPC secret. Run as root.
+set -eu
+
+pid=$(systemctl show --property=MainPID --value garage.service 2>/dev/null) || pid=
+if [ -z "$pid" ] || [ "$pid" -le 0 ]; then
+    echo "garage-admin: garage.service is not running" >&2
+    exit 1
+fi
+exec nsenter --target "$pid" --net -- \
+    /usr/bin/garage -c /etc/garage.toml --rpc-secret-file /etc/garage-rpc-secret "$@"

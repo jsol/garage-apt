@@ -1,0 +1,16 @@
+garage (2.5.0-2) unstable; urgency=medium
+
+  * Packaging moved to its own repository, garage-apt, building a pinned
+    commit of the Garage source (source.conf).
+  * Built from jsol/garage 31ee4921, which adds the secret path validation
+    fix.
+  * Add garage-admin: the garage CLI inside the service's network namespace,
+    with the RPC secret.
+
+ -- Garage packaging <jsol@users.noreply.github.com>  Sun, 06 Dec 2026 22:00:00 +0100
+
+garage (2.5.0-1) unstable; urgency=medium
+
+  * Package Garage for Ubuntu 26.04 with systemd socket activation.
+
+ -- Garage packaging <jsol@users.noreply.github.com>  Sat, 21 Nov 2026 12:00:00 +0100
